@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Sinh Lý Chuyển Dạ - TEAMDRCAT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: clamp(4rem, 15vw, 12rem);
+            color: rgba(37, 99, 235, 0.05);
+            font-weight: 700;
+            pointer-events: none;
+            z-index: 1000;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        input[type="radio"]:checked + label {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .correct-answer {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body class="bg-blue-50 text-gray-800">
+
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8 max-w-4xl">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-700">
+                <span class="text-4xl md:text-5xl mr-2" role="img" aria-label="Stethoscope">🩺</span>
+                ÔN TẬP CÙNG TEAMDRCAT
+            </h1>
+        </header>
+
+        <main class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg relative overflow-hidden">
+            <div id="quiz-container">
+                <!-- Questions will be dynamically inserted here by JavaScript -->
+            </div>
+
+            <div id="result-container" class="hidden text-center my-6 p-6 bg-blue-100 rounded-lg border border-blue-200">
+                <h2 class="text-2xl font-bold mb-2 text-blue-800">Kết quả của bạn</h2>
+                <p id="score" class="text-xl text-gray-700"></p>
+            </div>
+
+            <div class="controls flex justify-center mt-8 space-x-4">
+                <button id="submit-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-transform transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Nộp bài</button>
+                <button id="retry-btn" class="hidden bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-transform transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400">Làm lại</button>
+            </div>
+        </main>
+
+        <footer class="text-center mt-8 text-gray-600">
+            <p class="font-bold">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Chọn một câu ĐÚNG sau đây về cơn co tử cung trong chuyển dạ:",
+                options: ["Được gọi là cơn co Braxton - Hicks", "Có tần số không thay đổi trong suốt cuộc chuyển dạ", "Thường xuất phát từ một góc tử cung, sau đó lan khắp thân tử cung", "Áp suất trung bình trong buồng tử cung lúc có cơn co vào khoảng 8 - 10mmHg", "Có hơn một trong các câu trên đây đúng."],
+                correctAnswer: "Thường xuất phát từ một góc tử cung, sau đó lan khắp thân tử cung",
+                explanation: "Cơn co tử cung chuyển dạ (cơn co thật) có nguồn gốc từ một 'máy tạo nhịp' ở một trong hai góc tử cung, sau đó lan truyền khắp thân tử cung, giúp đẩy thai nhi xuống. Cơn co Braxton-Hicks là cơn co sinh lý, không đều và không gây xóa mở cổ tử cung."
+            },
+            {
+                question: "Về triệu chứng đau của cơn co tử cung trong chuyển dạ, chọn một câu SAI:",
+                options: ["Nguồn gây đau chưa được biết rõ", "Cảm giác đau nhiều hay ít tùy từng sản phụ", "Trong giai đoạn hoạt động thường đau nhiều hơn giai đoạn tiềm thời", "Khi áp lưc trong buồng tử cung t≥ 25mmHg thì sản phụ cảm thấy đau", "Có thể giảm đau bằng các loại thuốc aspirin"],
+                correctAnswer: "Có thể giảm đau bằng các loại thuốc aspirin",
+                explanation: "Aspirin có tác dụng chống đông máu, không được khuyến cáo sử dụng để giảm đau trong chuyển dạ vì có thể làm tăng nguy cơ chảy máu cho cả mẹ và bé. Các phương pháp giảm đau khác như gây tê ngoài màng cứng, thuốc giảm đau chuyên dụng sẽ được bác sĩ chỉ định."
+            },
+            {
+                question: "Các câu sau về đặc tính của cơn co chuyển dạ đều đúng, NGOẠI TRỪ:",
+                options: ["Gây xuất hiện các cơn  đau", "Cường độ đều ở khắp mọi nơi trên tử cung", "Có tính chất tự động, không tùy thuộc vào ý muốn của sản phụ", "Làm  đoạn dưới tử cung được thành lập hoàn toàn", "Làm  xóa mở cổ tử cung"],
+                correctAnswer: "Cường độ đều ở khắp mọi nơi trên tử cung",
+                explanation: "Cơn co tử cung trong chuyển dạ có cường độ mạnh nhất ở vùng đáy tử cung và giảm dần về phía đoạn dưới. Đặc tính này giúp đẩy thai nhi xuống một cách hiệu quả."
+            },
+            {
+                question: "Trong chuyển dạ, vòng thắt sinh lý của tử cung nằm ở:",
+                options: ["Lỗ trong cổ tử cung", "Lỗ ngoài cổ tử cung", "Vị trí bám vào tử cung của dây chằng tròn", "Ranh giới giữa vùng thân trên và đoạn dưới của tử cung", "Ngang vùng rốn của sản phụ"],
+                correctAnswer: "Ranh giới giữa vùng thân trên và đoạn dưới của tử cung",
+                explanation: "Vòng thắt sinh lý (vòng Bandl) là ranh giới giữa thân tử cung (phần co rút tích cực) và đoạn dưới tử cung (phần bị kéo giãn, thụ động) trong quá trình chuyển dạ. Khi vòng này bị kéo lên quá cao có thể là dấu hiệu dọa vỡ tử cung."
+            },
+            {
+                question: "Giai đoạn sổ thai trung bình ở người con so là bao nhiêu lâu?",
+                options: ["10 phút", "30 phút", "20 phút", "40 phút", "60 phút"],
+                correctAnswer: "40 phút",
+                explanation: "Thời gian sổ thai trung bình ở người con so (sinh con lần đầu) là khoảng 40-60 phút. Ở người con rạ (sinh con lần thứ hai trở đi), giai đoạn này thường ngắn hơn, khoảng 20-30 phút."
+            },
+            {
+                question: "Chọn câu đúng khi nói về giai đoạn I của chuyển dạ (giai đoạn xoá mở cổ tử cung):",
+                options: ["Từ khi cổ tử cung bắt đầu xóa cho đến khi mở hết", "Từ khi cổ tử cung bắt đầu xoá  cho đến khi  mở 3 cm", "Từ khi cổ tử cung xoá hết  cho đến khi  mở 3 cm", "Từ khi cổ tử cung 3 cm  cho đến khi  mở hết"],
+                correctAnswer: "Từ khi cổ tử cung bắt đầu xóa cho đến khi mở hết",
+                explanation: "Giai đoạn I, hay giai đoạn xóa mở cổ tử cung, được tính từ khi bắt đầu có cơn co tử cung hiệu quả gây xóa mở cổ tử cung cho đến khi cổ tử cung mở trọn (10cm)."
+            },
+            {
+                question: "Triệu chứng nào sau đây có giá trị nhất khi xác định  có chuyển dạ thực sự:",
+                options: ["Có cơn co tử cung tần số 3", "Thay đổi CTC", "Thành lập đầu ối", "Vỡ ối", "Ra nhầy hồng"],
+                correctAnswer: "Có cơn co tử cung tần số 3",
+                explanation: "Cơn co tử cung đều đặn, tăng dần về cường độ và tần số (ví dụ đạt tần số 3, tức là 3 cơn trong 10 phút) và gây ra sự thay đổi ở cổ tử cung (xóa và mở) là dấu hiệu chắc chắn nhất của chuyển dạ thực sự."
+            },
+            {
+                question: "Người ta sử dụng prostaglandin để chấm dứt thai kỳ ở tuổi thai nào sau đây:",
+                options: ["Thai dưới 12 w", "Thai từ  13-28 w", "Thai từ  29-35 w", "Thai từ 36-42 w", "Bất cứ tuổi thai nào"],
+                correctAnswer: "Bất cứ tuổi thai nào",
+                explanation: "Prostaglandin có tác dụng làm mềm, chín muồi cổ tử cung và gây co bóp tử cung, do đó nó có thể được sử dụng để khởi phát chuyển dạ hoặc chấm dứt thai kỳ ở nhiều tuổi thai khác nhau theo chỉ định của bác sĩ."
+            },
+            {
+                question: "Sự chín muồi cổ tử cung xuất hiện vài ngày trước chuyễn dạ, bao gồm các đặc điểm sau, NGOẠI TRỪ:",
+                options: ["Cổ tử cung trở nên mềm", "Cổ tử cung trở nên ngắn", "Cổ tử cung  hướng ra trước", "Cổ tử cung  chúc sau", "Cổ tử cung hở."],
+                correctAnswer: "Cổ tử cung  chúc sau",
+                explanation: "Sự chín muồi cổ tử cung là quá trình chuẩn bị cho chuyển dạ. Cổ tử cung sẽ mềm ra, ngắn lại (xóa), mở nhẹ và hướng trục ra trước (trung gian) để thuận lợi cho thai đi qua. Cổ tử cung chúc sau là trạng thái chưa thuận lợi cho chuyển dạ."
+            },
+            {
+                question: "Trong các giai đoạn của chuyển dạ, giai đoạn nào là giai đoạn dài nhất?",
+                options: ["Giai đoạn tiềm tàng", "Giai đoạn hoạt động", "Giai đoạn sổ thai", "Giai đoạn sổ rau", "Giai đoạn sau sổ rau"],
+                correctAnswer: "Giai đoạn tiềm tàng",
+                explanation: "Giai đoạn tiềm tàng (pha đầu của giai đoạn 1) là giai đoạn dài nhất, kéo dài từ khi bắt đầu chuyển dạ đến khi cổ tử cung mở khoảng 3-4 cm. Giai đoạn này có thể kéo dài nhiều giờ, đặc biệt ở người con so."
+            },
+            {
+                question: "Khi thai có tình trạng giảm oxy trong máu thai nhi, có sự phân bố lại lưu lượng máu riêng cho từng vùng, tăng lượng máu cho các cơ quan sau, NGOẠI TRỪ:",
+                options: ["Rau thai", "Mạch vành", "Não", "Tuyến thượng thận", "Hệ tiêu hoá"],
+                correctAnswer: "Hệ tiêu hoá",
+                explanation: "Khi bị thiếu oxy, cơ thể thai nhi có cơ chế tự bảo vệ bằng cách ưu tiên cung cấp máu cho các cơ quan sống còn như não, tim (mạch vành), tuyến thượng thận và rau thai, đồng thời giảm lưu lượng máu đến các cơ quan ít quan trọng hơn như hệ tiêu hóa, da, phổi."
+            },
+            {
+                question: "Trong chuyển dạ bình thường, nhịp tim thai cơ bản là:",
+                options: ["120 - 160 lần/ phút", "120 - 170 lần/ phút", "100 - 160 lần/ phút", "120 - 180 lần/ phút", "120 - 190 lần/ phút"],
+                correctAnswer: "120 - 160 lần/ phút",
+                explanation: "Nhịp tim thai cơ bản bình thường dao động trong khoảng từ 110 đến 160 lần mỗi phút khi theo dõi giữa các cơn co tử cung. Bất kỳ sự thay đổi nào ngoài khoảng này đều cần được theo dõi sát."
+            },
+            {
+                question: "Trong khi chuyển dạ hoạt động của tử cung có hoạt độ:",
+                options: ["Dưới 20 UM", "50 UM", "80UM", "90-100 UM", "120-250 UM"],
+                correctAnswer: "120-250 UM",
+                explanation: "Hoạt độ tử cung được tính bằng đơn vị Montevideo (UM), bằng tích của tần số cơn co (trong 10 phút) và cường độ cơn co (mmHg). Trong giai đoạn hoạt động của chuyển dạ, hoạt độ này cần đạt từ 120-250 UM để đảm bảo cuộc chuyển dạ tiến triển tốt."
+            },
+            {
+                question: "Cường độ toàn thể của mỗi cơn co tử cung trong chuyền dạ là:",
+                options: ["35-50mmHg", "60-70mmHg", "80-100mmHg", "110-120mmHg", "130-150mmHg"],
+                correctAnswer: "35-50mmHg",
+                explanation: "Cường độ cơn co tử cung trong chuyển dạ thường dao động từ 30-50 mmHg, có thể tăng lên cao hơn trong giai đoạn rặn đẻ. Đây là áp lực cần thiết để giúp xóa mở cổ tử cung và đẩy thai ra ngoài."
+            },
+            {
+                question: "Trong chuyển dạ, một vài thay đổi chuyển hoá của mẹ có thể ảnh hưởng đến thai. Chọn câu ĐÚNG:",
+                options: ["Những gắng sức của cơ do cơn co tử cung kéo theo nhiễm toan chuyển hoá tác động vào thai.", "Những cố gắng hô hấp, tăng thông khí phổi gây ra tình trạng nhiễm toan hô hấp, làm nặng thêm tình trạng nhiễm toan chuyển hoá", "Hạ huyết áp của mẹ do gây tê ngoài màng cứng có thể gây ra tình trạng suy thai cấp", "Cố gắng rặn với thanh môn đóng tăng PCO2 và nhiễm toan chuyển hoá", "Câu A, C và D đúng"],
+                correctAnswer: "Câu A, C và D đúng",
+                explanation: "Trong chuyển dạ, gắng sức gây nhiễm toan chuyển hóa, hạ huyết áp do gây tê làm giảm tưới máu tử cung-rau, và rặn không đúng cách gây tăng PCO2 đều là những yếu tố từ mẹ có thể ảnh hưởng xấu đến tình trạng oxy của thai nhi."
+            },
+            {
+                question: "Câu nào SAI trong những câu sau đây về giai đoạn 1 của cuộc chuyển dạ:",
+                options: ["Giai đoạn 1 có tên là giai đoạn xoá mở cổ tử cung", "Giai đoạn 1 có thời gian trung bình là 8 giờ", "Giai đoạn 1 được chia làm 2 pha: tiềm tàng và tích cực", "Pha tích cực là giai đoạn cổ tử cung mở nhanh"],
+                correctAnswer: "Giai đoạn 1 có thời gian trung bình là 8 giờ",
+                explanation: "Thời gian trung bình của giai đoạn 1 ở người con so là 16-24 giờ, con rạ là 8-12 giờ. Do đó, nói chung là 8 giờ là không chính xác."
+            },
+            {
+                question: "Chọn câu đúng trong những câu sau về giai đoạn 2 của cuộc chuyển dạ:",
+                options: ["Giai đoạn 2 chiếm thời gian dài nhất trong cuộc chuyển dạ", "Giai đoạn này hoàn thành được nhờ vào cường độ đủ mạnh của cơn co tử cung", "Giai đoạn này được hoàn thành nhờ vào chính sức rặn của sản phụ", "Giai đoạn này được hoàn thành phải nhờ vào cường độ đủ mạnh của cơn co tử cung kết hợp với sức rặn của sản phụ"],
+                correctAnswer: "Giai đoạn này được hoàn thành phải nhờ vào cường độ đủ mạnh của cơn co tử cung kết hợp với sức rặn của sản phụ",
+                explanation: "Giai đoạn 2 (sổ thai) thành công là nhờ sự phối hợp của hai lực: lực đẩy từ cơn co tử cung và lực rặn chủ động của người mẹ."
+            },
+            {
+                question: "Hãy chọn một câu SAI trong những câu sau về giai đoạn 3 của cuộc chuyển dạ:",
+                options: ["Giai đoạn 3 được gọi là giai đoạn sổ rau", "Thời gian trung bình của giai đoạn 3 là 15-30 phút", "Thời gian sổ rau của người đẻ con so thường ngắn hơn người con rạ", "Nguy cơ thường xảy ra ở giai đoạn 3 là nguy cơ chảy máu"],
+                correctAnswer: "Thời gian sổ rau của người đẻ con so thường ngắn hơn người con rạ",
+                explanation: "Không có sự khác biệt rõ rệt về thời gian sổ rau giữa con so và con rạ. Giai đoạn này trung bình kéo dài từ 5-30 phút."
+            },
+            {
+                question: "Hãy chọn một câu ĐÚNG về cơn co tử cung trong chuyển dạ:",
+                options: ["Trong 10 phút có 1-2 cơn co", "Cơn co đạt cường độ thấp nhất là 20 mmHg", "Cơn co tăng dần về cường độ và tần số", "Cơn co gây đau cho sản phụ khá đồng đều ở các giai đoạn chuyển dạ"],
+                correctAnswer: "Cơn co tăng dần về cường độ và tần số",
+                explanation: "Đây là đặc điểm cơ bản của chuyển dạ thật. Cơn co sẽ ngày càng mạnh hơn, kéo dài hơn và xuất hiện gần nhau hơn khi chuyển dạ tiến triển."
+            },
+            {
+                question: "Hãy chọn 1 câu SAI trong những câu sau về cơn co tử cung trong chuyển dạ:",
+                options: ["Cơn co thường xuất phát từ một sừng tử cung", "Cơn co xuất hiện có tính chu kỳ", "Cường độ tối đa của cơn co ở pha rặn đẻ là 140 mmHg", "Khởi phát chuyển dạ cường độ cơn co đạt 25-30 mmHg"],
+                correctAnswer: "Cường độ tối đa của cơn co ở pha rặn đẻ là 140 mmHg",
+                explanation: "Cường độ cơn co ở pha rặn đẻ thường đạt 50-80mmHg, có thể lên đến 100-120mmHg khi có sức rặn của mẹ, nhưng 140mmHg là mức rất cao và bất thường."
+            },
+            {
+                question: "Chọn ra câu SAI trong những câu sau về đặc tính của cơn co tử cung trong chuyển dạ:",
+                options: ["Cơn co gây đau", "Cường độ cơn co lan toả đều khắp các vùng trên tử cung", "Cơn co có tính tự động không lệ thuộc vào ý muốn của sản phụ", "Cơn co giúp việc thành lập đoạn dưới tử cung"],
+                correctAnswer: "Cường độ cơn co lan toả đều khắp các vùng trên tử cung",
+                explanation: "Cơn co có cực trên, tức là cường độ mạnh nhất ở đáy tử cung và giảm dần xuống đoạn dưới, tạo lực đẩy hiệu quả."
+            },
+            {
+                question: "Hiệu lực cơn co tử cung là:",
+                options: ["Cơn co ở thời điểm đạt cường độ cao nhất", "Cường độ cơn co đạt cao nhất trừ đi cường độ cơn co lúc thấp nhất", "Trung bình cộng của cường độ cao nhất và cường độ thấp nhất", "Cường độ cơn co trừ đi trương lực cơ bản của cơ tử cung"],
+                correctAnswer: "Cường độ cơn co trừ đi trương lực cơ bản của cơ tử cung",
+                explanation: "Hiệu lực cơn co là áp lực thực sự tác động lên thai và cổ tử cung, được tính bằng cách lấy áp lực đỉnh cơn co trừ đi áp lực nền (trương lực cơ bản) của tử cung lúc không co."
+            },
+            {
+                question: "Theo dõi cơn co tử cung trong chuyển dạ ít nhất trong 10 phút là để:",
+                options: ["Xác định được thời gian kéo dài mỗi cơn co", "Xác định được khoảng cách giữa các cơn co", "Đánh giá mức độ đều đặn của cơn co có phù hợp với giai đoạn chuyển dạ", "Tất cả a, b, c đều đúng"],
+                correctAnswer: "Tất cả a, b, c đều đúng",
+                explanation: "Việc theo dõi trong 10 phút giúp đánh giá toàn diện các đặc tính của cơn co: tần số (số cơn/10 phút), thời gian co, thời gian nghỉ và tính đều đặn, từ đó xác định chuyển dạ đang tiến triển bình thường hay không."
+            },
+            {
+                question: "Tác dụng nào dưới đây không do của cơn co tử cung trong chuyển dạ gây ra về phía người mẹ:",
+                options: ["Thành lập đoạn dưới tử cung", "Làm xoá mở cổ tử cung", "Thành lập đầu ối", "Thay đổi phần mềm đáy chậu"],
+                correctAnswer: "Thành lập đầu ối",
+                explanation: "Thành lập đầu ối là kết quả của việc nước ối bị dồn xuống, làm phồng màng ối ở cực dưới thai. Cơn co tử cung là nguyên nhân gây ra hiện tượng này, nhưng đầu ối thuộc về phần phụ của thai, không phải của mẹ."
+            },
+            {
+                question: "Chọn ra một tác dụng  không phải  là của cơn co tử cung lên phần mềm đáy chậu mẹ:",
+                options: ["Làm thay đổi trục của tử cung", "Làm âm đạo giãn rộng và tầng sinh môn dài ra", "Làm cổ bàng quang bị kéo lên cao trên khớp vệ", "Làm thay đổi đường kính cụt – hạ vệ"],
+                correctAnswer: "Làm cổ bàng quang bị kéo lên cao trên khớp vệ",
+                explanation: "Cổ bàng quang bị kéo lên cao trên khớp vệ là do sự thành lập đoạn dưới tử cung, không phải tác động trực tiếp lên đáy chậu. Cơn co đẩy ngôi thai xuống, làm giãn nở âm đạo và tầng sinh môn."
+            },
+            {
+                question: "Hiện tượng nào dưới đây không do tác dụng của cơn co tử cung trong chuyển dạ gây ra về phía thai nhi:",
+                options: ["Hiện tượng thay đổi nhịp tim thai", "Hiện tượng uốn khuôn", "Hiện tượng sa chi", "Hiện tượng thành lập bướu huyết thanh"],
+                correctAnswer: "Hiện tượng sa chi",
+                explanation: "Sa chi là một tai biến sản khoa, xảy ra khi một tay hoặc chân của thai nhi bị sa xuống trước ngôi thai, thường do ngôi bất thường hoặc ối vỡ sớm, không phải là tác động sinh lý của cơn co."
+            },
+            {
+                question: "Thay đổi nào không xảy ra trong chuyển dạ:",
+                options: ["Lượng máu mất trung bình < 300ml khi sổ rau", "Nhịp thở chậm khi có cơn co", "Mạch tăng lên khi có cơn co", "Cổ tử cung đã xóa hết khi mở 4 cm", "Niệu đạo ngắn lại nên lỗ bàng quang bị kéo xuống"],
+                correctAnswer: "Niệu đạo ngắn lại nên lỗ bàng quang bị kéo xuống",
+                explanation: "Ngược lại, do sự thành lập đoạn dưới, cổ bàng quang và niệu đạo bị kéo lên cao, làm niệu đạo dài ra. Điều này có thể gây khó tiểu cho sản phụ."
+            },
+            {
+                question: "Một thai phụ có thai 3 tháng cuối, đau bụng từng cơn vùng hạ vị, có thể là biểu hiện của các bệnh sau, NGOẠI TRỪ:",
+                options: ["Viêm đại tràng co thắt", "Cơn đau của sỏi niệu quản", "Xoắn ruột, tắc ruột", "Chuyển dạ", "Viêm dạ dày"],
+                correctAnswer: "Viêm dạ dày",
+                explanation: "Đau do viêm dạ dày thường ở vùng thượng vị (trên rốn), không phải ở vùng hạ vị. Các nguyên nhân còn lại đều có thể gây đau bụng dưới."
+            },
+            {
+                question: "Trong chuyển dạ, tốc độ xoá mở cổ tử cung  phụ thuộc vào các yếu tố sau, NGOẠI TRỪ:",
+                options: ["Cơn co tử cung", "Đầu ối đè vào cổ tử cung nhiều hay ít", "Ngôi thai", "Vị trí cổ tử cung", "Mật độ cổ tử cung"],
+                correctAnswer: "Ngôi thai",
+                explanation: "Ngôi thai (chỏm, mông, ngang...) ảnh hưởng đến cơ chế đẻ và khả năng lọt của thai, nhưng không phải là yếu tố trực tiếp quyết định tốc độ xóa mở cổ tử cung. Tốc độ này phụ thuộc vào chất lượng cơn co, tình trạng cổ tử cung và áp lực của đầu ối/ngôi thai lên nó."
+            },
+            {
+                question: "Theo chuẩn Quốc gia Việt nam tuổi thai tối thiểu của một cuộc chuyển dạ đẻ non bằng:",
+                options: ["20 tuần", "22 tuần", "28 tuần", "30 tuần", "36 tuần"],
+                correctAnswer: "22 tuần",
+                explanation: "Theo định nghĩa của Tổ chức Y tế Thế giới (WHO) và được áp dụng tại Việt Nam, đẻ non là cuộc đẻ xảy ra từ tuần thứ 22 đến trước khi đủ 37 tuần của thai kỳ."
+            },
+            {
+                question: "Ở giai đoạn đầu tiên của chuyển dạ, số cơn co tử cung trong 10 phút, trung bình  là:",
+                options: ["1 cơn co", "2 cơn co", "3 cơn co", "4 cơn co", "5 cơn co"],
+                correctAnswer: "1 cơn co",
+                explanation: "Ở giai đoạn tiềm tàng (giai đoạn đầu), cơn co tử cung thường thưa, khoảng 1-2 cơn trong 10 phút, và cường độ còn nhẹ."
+            },
+            {
+                question: "Ở giai đoạn rặn đẻ số cơn co tử cung trong 10 phút thường là:",
+                options: ["2 cơn", "3 cơn", "4 cơn", "5 cơn", "6 cơn"],
+                correctAnswer: "5 cơn",
+                explanation: "Trong giai đoạn rặn đẻ (sổ thai), cơn co tử cung đạt tần số cao nhất, thường là 4-5 cơn trong 10 phút, để tạo lực đẩy tối đa."
+            },
+            {
+                question: "Khi cổ tử cung mở 2 cm, theo dõi sau 10 phút, tần số cơn co nào sau đây đã được coi là cường tính",
+                options: ["1 cơn", "2 cơn", "3 cơn", "4 cơn", "5 cơn"],
+                correctAnswer: "4 cơn",
+                explanation: "Khi CTC mới mở 2cm (giai đoạn tiềm tàng), tần số cơn co bình thường là 1-2 cơn/10 phút. Tần số 4-5 cơn/10 phút được coi là cơn co cường tính, có thể gây suy thai nếu kéo dài."
+            },
+            {
+                question: "Chuyển dạ đẻ đủ tháng là chuyển dạ đẻ xảy ra ở tuổi thai:",
+                options: ["22- 28 tuần", "28- 36 tuần.", "38 - 42 tuần.", "> 42 tuần."],
+                correctAnswer: "38 - 42 tuần.",
+                explanation: "Thai đủ tháng được tính từ đầu tuần 38 đến hết tuần 42. Chuyển dạ trong khoảng thời gian này được coi là sinh đủ tháng."
+            },
+            {
+                question: "Đẻ non là chuyển dạ đẻ xảy ra ở tuổi thai:",
+                options: ["20- 22 tuần", " 22- 37 tuần .", "37 - 41 tuần .", "> 42 tuần."],
+                correctAnswer: " 22- 37 tuần .",
+                explanation: "Theo định nghĩa, đẻ non là khi cuộc chuyển dạ xảy ra trong khoảng từ 22 tuần đến trước 37 tuần (36 tuần 6 ngày)."
+            },
+            {
+                question: "Thời gian chuyển dạ trung bình ở người con so là:",
+                options: ["8 – 12 giờ.", "12 – 16 giờ.", "16 – 24 giờ.", "24 – 26 giờ."],
+                correctAnswer: "16 – 24 giờ.",
+                explanation: "Một cuộc chuyển dạ trung bình ở người sinh con đầu lòng (con so) thường kéo dài từ 16 đến 24 giờ."
+            },
+            {
+                question: "Dấu hiệu nào sau đây KHÔNG PHẢI là dấu hiệu của chuyển dạ bình thường:",
+                options: ["Đau bụng từng cơn", "Ra dịch hồng âm đạo.", " Ra huyết đỏ tươi.", "Ra dịch nhầy âm đạo"],
+                correctAnswer: " Ra huyết đỏ tươi.",
+                explanation: "Ra huyết đỏ tươi với số lượng nhiều là dấu hiệu bất thường, có thể là rau tiền đạo, rau bong non... cần được cấp cứu. Dấu hiệu chuyển dạ bình thường là ra nhầy hồng (chất nhầy lẫn ít máu)."
+            },
+            {
+                question: "Ra dịch nhầy âm đạo khi chuyển dạ là do:",
+                options: ["Tiết dịch nhầy âm đạo.", "Đoạn dưới thành lập.", "Xoá mở cổ tử cung, nút nhầy cổ tử cung bật ra.", "Dịch ối chảy ra lẫn dịch tiết âm đạo"],
+                correctAnswer: "Xoá mở cổ tử cung, nút nhầy cổ tử cung bật ra.",
+                explanation: "Khi cổ tử cung bắt đầu xóa và mở, nút nhầy (chất đặc bịt kín cổ tử cung trong thai kỳ) sẽ bong ra, gây hiện tượng ra dịch nhầy, thường lẫn ít máu (nhầy hồng)."
+            },
+            {
+                question: "Đoạn dưới tử cung khi thành lập hoàn toàn có độ dài:",
+                options: ["8 cm", "≈10 cm", "12 cm", "14 cm"],
+                correctAnswer: "≈10 cm",
+                explanation: "Khi vào chuyển dạ, đoạn dưới tử cung được thành lập hoàn toàn và có chiều dài khoảng 10cm, tương ứng với đường kính của ngôi thai khi đi qua."
+            },
+            {
+                question: "Cơn co tử cung được khởi phát từ:",
+                options: ["Thần kinh trung ương", "Thần kinh tuỷ sống", "Đám rối thần kinh hạ vị.", "Hạch thần kinh nằm trong cơ tử cung."],
+                correctAnswer: "Hạch thần kinh nằm trong cơ tử cung.",
+                explanation: "Cơn co tử cung có tính tự động, được khởi phát từ các hạch thần kinh (pacemaker - máy tạo nhịp) nằm ở gần sừng tử cung, không phụ thuộc vào hệ thần kinh trung ương."
+            },
+            {
+                question: "Những câu sau về giải phẫu đoạn dưới tử cung đều đúng ,  NGOẠI TRỪ:",
+                options: ["Phúc mạc bám lỏng lẻo vào lớp cơ tử cung", "Có 3 lớp cơ.", "Là phần mỏng nhất", "Lớp niêm mạc mỏng."],
+                correctAnswer: "Có 3 lớp cơ.",
+                explanation: "Đoạn dưới tử cung chỉ có 2 lớp cơ (cơ vòng ở trong và cơ dọc ở ngoài). Thân tử cung mới có 3 lớp cơ (thêm lớp cơ đan chéo ở giữa)."
+            },
+            {
+                question: "Hiện tượng xoá mở cổ tử cung  KHÔNG  phụ thuộc vào yếu tố nào:",
+                options: ["Loại đầu ối", "Cơn co tử cung", "Tình trạng cổ tử cung.", "Sức rặn của thai phụ."],
+                correctAnswer: "Sức rặn của thai phụ.",
+                explanation: "Sức rặn của thai phụ chỉ có tác dụng trong giai đoạn sổ thai (giai đoạn 2), sau khi cổ tử cung đã mở hết. Giai đoạn xóa mở (giai đoạn 1) chủ yếu phụ thuộc vào cơn co tử cung."
+            },
+            {
+                question: "Chọn câu SAI khi nói về điều kiện thành lập bướu thanh huyết:",
+                options: ["Có chuyển dạ", "Ngôi lọt", "Có hiện tượng chồng khớp.", "Sau một thời gian vỡ ối nhất định."],
+                correctAnswer: "Có hiện tượng chồng khớp.",
+                explanation: "Bướu thanh huyết là hiện tượng sưng nề phần mềm của ngôi thai do bị chèn ép vào khung chậu. Chồng khớp là hiện tượng các xương sọ chồng lên nhau để giảm đường kính. Hai hiện tượng này thường đi cùng nhau nhưng không phải là điều kiện của nhau."
+            },
+            {
+                question: "Tất cả những câu sau nói về ưu điểm phẫu thuật mổ lấy thai qua đoạn dưới so với mổ thân tử cung lấy thai đều đúng ,  NGOẠI TRỪ:",
+                options: ["Lớp phúc mạc dễ bóc tách có thể che phủ được vết mổ.", "Dễ lấy thai.", "Ít gây chẩy máu.", "Sẹo mềm."],
+                correctAnswer: "Dễ lấy thai.",
+                explanation: "Mổ ngang đoạn dưới có thể khó lấy thai hơn trong một số trường hợp (thai to, ngôi bất thường) so với mổ dọc thân tử cung. Tuy nhiên, mổ đoạn dưới có nhiều ưu điểm hơn về mặt chảy máu, nhiễm trùng và chất lượng sẹo mổ cho lần mang thai sau."
+            },
+            {
+                question: "Chọn câu hợp lý nhất về thời gian trung bình của một cuộc chuyển dạ sinh con so:",
+                options: ["Giai đoạn 1 : 12 giờ - Giai đoạn 2 : 80 phút - Giai đoạn 3 : 30 phút", "Giai đoạn 1 :  4  giờ - Giai đoạn 2 : 20 phút - Giai đoạn 3 :  5 phút", "Giai đoạn 1 :  6 giờ - Giai đoạn 2 :  80 phút - Giai đoạn 3 :  5 phút", "Giai đoạn 1 :  4 giờ - Giai đoạn 2 :  20 phút - Giai đoạn 3 : 20 phút", "Giai đoạn 1 : 12 giờ - Giai đoạn 2 :  40 phút - Giai đoạn 3 : 10 phút"],
+                correctAnswer: "Giai đoạn 1 : 12 giờ - Giai đoạn 2 :  40 phút - Giai đoạn 3 : 10 phút",
+                explanation: "Đây là khoảng thời gian trung bình hợp lý nhất cho một cuộc chuyển dạ của người con so: Giai đoạn 1 (xóa mở) dài nhất, khoảng 12-16 giờ. Giai đoạn 2 (sổ thai) khoảng 40-60 phút. Giai đoạn 3 (sổ rau) khoảng 5-30 phút."
+            },
+            {
+                question: "Áp lực trong buồng tử cung khi có cơn co chuyển dạ vào khoảng:",
+                options: ["8 - 10mmHg", "20 - 40mmHg", "10 - 20mmHg", "50 - 80mmHg", "100 - 120mmHg"],
+                correctAnswer: "50 - 80mmHg",
+                explanation: "Áp lực buồng tử cung lúc có cơn co hiệu quả để xóa mở cổ tử cung thường đạt từ 50 - 80 mmHg. Áp lực 8-10mmHg chỉ là trương lực cơ bản lúc tử cung không co."
+            },
+            {
+                question: "Ở người con rạ, thời gian sổ thai trung bình bao lâu thì được xem là sinh lý:",
+                options: ["15 phút", "45 phút", "30 phút", "60 phút", "90 phút"],
+                correctAnswer: "30 phút",
+                explanation: "Thời gian sổ thai (giai đoạn 2) ở người con rạ (đã sinh con) thường nhanh hơn người con so, trung bình khoảng 20-30 phút."
+            },
+            {
+                question: "Chọn câu đúng nhất khi nói về thời gian tối đa cho phép giai đoạn III (giai đoạn  bong và sổ rau).",
+                options: ["Giai đoạn sổ rau kéo dài 15  → 30 phút", "Giai đoạn sổ rau kéo dài 1 giờ.", "Giai đoạn sổ rau có thể chờ cho đến khi rau sổ không cần can thiệp nếu không chảy máu.", "Giai đoạn sổ rau từ khi sổ thai đến khi rau sổ tối đa 1 giờ.", "Giai đoạn sổ rau xảy ra nhờ cơn co tử cung và cơn co thành bụng."],
+                correctAnswer: "Giai đoạn sổ rau từ khi sổ thai đến khi rau sổ tối đa 1 giờ.",
+                explanation: "Xử trí tích cực giai đoạn 3 cho phép sổ rau trong 30 phút. Nếu sau 30 phút rau chưa sổ tự nhiên (xử trí thường), và sau 1 giờ rau vẫn chưa bong thì được chẩn đoán là sót rau và cần can thiệp."
+            },
+            {
+                question: "Yếu tố nào sau đây không ảnh hưởng đến điều hoà tổng hợp prostaglandin:",
+                options: ["Oestrogen", "Progesterone", "Màng rụng", "Yếu tố về thai", "Cathecholamine"],
+                correctAnswer: "Cathecholamine",
+                explanation: "Prostaglandin có vai trò quan trọng trong khởi phát chuyển dạ. Sự tổng hợp của nó bị ảnh hưởng bởi Oestrogen (kích thích), Progesterone (ức chế), và các yếu tố từ màng rụng và thai. Catecholamine (như Adrenaline) chủ yếu ảnh hưởng đến hoạt động co bóp của cơ tử cung hơn là tổng hợp Prostaglandin."
+            },
+            {
+                question: "Cơn co tử cung trong chuyển dạ có các tác dụng sau, NGOẠI TRỪ:",
+                options: ["Thúc đẩy thai về phía đoạn dưới tử cung", "Làm giãn đoạn dưới", "Thành lập đầu ối", "Làm xoá mở cổ tử cung", "Gây cao huyết  bệnh lý"],
+                correctAnswer: "Gây cao huyết  bệnh lý",
+                explanation: "Cơn co tử cung có thể làm tăng huyết áp sinh lý tạm thời trong cơn co, nhưng nó không phải là nguyên nhân gây ra bệnh lý cao huyết áp (như tiền sản giật)."
+            },
+            {
+                question: "Trong chuyển dạ, yếu tố nào sau đây có ảnh hưởng trực tiếp đến thai nhiều nhất?",
+                options: ["Cơn co tử cung", "Tình trạng ối chưa vỡ", "Tình trạng ối vỡ", "Tư thế của mẹ", "Tình trạng nhau thai."],
+                correctAnswer: "Cơn co tử cung",
+                explanation: "Cơn co tử cung ảnh hưởng trực tiếp nhất vì nó tạm thời làm giảm lượng máu và oxy đến bánh rau, tác động trực tiếp lên nhịp tim và tình trạng sức khỏe của thai nhi trong suốt quá trình chuyển dạ."
+            },
+            {
+                question: "Giảm lưu lượng máu tử cung - rau thường gặp trong các tình huống sau, NGOẠI TRỪ:",
+                options: ["Tăng thông khí phổi", "Tư thế nằm ngửa", "Gây tê ngoài màng cứng", "Cơn co tử cung", "Sử dụng thuốc an thần."],
+                correctAnswer: "Tăng thông khí phổi",
+                explanation: "Tăng thông khí phổi gây kiềm hô hấp, có thể làm co mạch nhưng không phải là nguyên nhân chính gây giảm lưu lượng máu tử cung - rau. Tư thế nằm ngửa (chèn ép tĩnh mạch chủ), hạ huyết áp do gây tê, và cơn co tử cung cường tính là những nguyên nhân thường gặp."
+            },
+            {
+                question: "Yếu tố nào sau đây có vai trò cơ bản nhất để đóng ống ARANTIUS",
+                options: ["Đóng ống động mạch", "Đóng lỗ Botal", "Sự thông khí phổi", "Máu chứa nhiều oxy", "Cắt đứt tuần hoàn rau thai."],
+                correctAnswer: "Cắt đứt tuần hoàn rau thai.",
+                explanation: "Ống Arantius là một shunt trong tuần hoàn thai nhi giúp máu từ tĩnh mạch rốn đi thẳng vào tĩnh mạch chủ dưới. Khi dây rốn được kẹp cắt, dòng máu qua đây không còn, ống sẽ co thắt lại và đóng về mặt chức năng."
+            },
+            {
+                question: "Trong khi chuyển dạ, trương lực cơ bản của tử cung thay đổi từ:",
+                options: ["12-13 mmHg", "20-25 mmHg", "25-30 mmHg", "30-35 mmHg", ">35 mmHg"],
+                correctAnswer: "12-13 mmHg",
+                explanation: "Trương lực cơ bản là áp lực của buồng tử cung khi không có cơn co. Bình thường, chỉ số này dao động trong khoảng 8-12 mmHg. Khi tăng trên 20 mmHg là dấu hiệu của tăng trương lực cơ bản, một tình trạng bệnh lý."
+            },
+            {
+                question: "Trong chuyển dạ nội tiết tố nào không ảnh hưởng đến sự điều hoà cơn co tử cung",
+                options: ["Oestrogen", "Progesteron", "Oxytoxine", "Protagladin", "Prolactin"],
+                correctAnswer: "Prolactin",
+                explanation: "Prolactin là hormone chính của sự tạo sữa, không có vai trò trực tiếp trong việc điều hòa cơn co tử cung trong chuyển dạ. Oestrogen, Progesteron, Oxytocin và Prostaglandin đều có vai trò quan trọng."
+            },
+            {
+                question: "Sự hình thành đoạn dưới tử cung trong thai kỳ xảy ra vào thời điểm nào:",
+                options: ["5 tháng đầu của thai nghén", "Tháng thứ 7", "Tháng thứ  8", "Cuối thời kỳ thai nghén của con so, bắt đầu chuyển dạ ở con rạ.", "Trong giai đoạn xoá mở CTC."],
+                correctAnswer: "Cuối thời kỳ thai nghén của con so, bắt đầu chuyển dạ ở con rạ.",
+                explanation: "Ở người con so, đoạn dưới được hình thành dần trong những tháng cuối thai kỳ. Ở người con rạ, quá trình này chủ yếu diễn ra khi bắt đầu vào chuyển dạ."
+            },
+            {
+                question: "Trong chuyển dạ yếu tố nào sau đây không gây rối loạn huyết động:",
+                options: ["Tăng thông khí phổi", "Tư thế nằm ngửa", "Tư thế nằm nghiêng trái", "Cơn co tử cung mạnh", "Gây tê ngoài màng cứng"],
+                correctAnswer: "Tư thế nằm nghiêng trái",
+                explanation: "Tư thế nằm nghiêng trái giúp giải phóng sự chèn ép của tử cung lên tĩnh mạch chủ dưới, làm tăng lượng máu trở về tim và cải thiện huyết động, do đó đây là tư thế được khuyến khích trong chuyển dạ."
+            },
+            {
+                question: "Trong các câu dưới đây, hãy chỉ  ra câu nào là SAI:",
+                options: ["Sản xuất Prostaglandine PGF2 α tăng từ từ trong quá trình thai nghén", "Prostaglandine được tổng hợp bởi cơ tử cung.", "Sự tổng hợp Prostaglandine PGF2 α được kích thích thích bởi HPL rau thai.", "Sự thiếu Oxy trong quá trình chuyển dạ tăng tổng hợp PGF2 α", "Prostaglandine có tác dụng làm chín muồi cổ tử cung"],
+                correctAnswer: "Sự tổng hợp Prostaglandine PGF2 α được kích thích thích bởi HPL rau thai.",
+                explanation: "Prostaglandin được tổng hợp chủ yếu ở màng rụng và màng ối, không phải cơ tử cung. HPL (Human Placental Lactogen) cũng không phải là yếu tố chính kích thích tổng hợp Prostaglandin."
+            },
+            {
+                question: "Chọn một câu đúng nhất trong những câu sau về nguyên nhân gây ra chuyển dạ:",
+                options: ["Chuyển dạ xảy ra là do sự căng quá mức của cơ tử cung", "Nguyên nhân chính gây ra chuyển dạ là sự giảm đột ngột của 2 nội tiết Estrogen và Progesteron", "Các chất Prostaglandin có vai trò chính gây ra chuyển dạ", "Các chất Prostaglandin có vai trò cơ bản trong một chuỗi các cơ chế gây chuyển dạ"],
+                correctAnswer: "Các chất Prostaglandin có vai trò cơ bản trong một chuỗi các cơ chế gây chuyển dạ",
+                explanation: "Nguyên nhân gây chuyển dạ là một cơ chế phức hợp gồm nhiều yếu tố (nội tiết, cơ học, thần kinh). Trong đó, Prostaglandin đóng vai trò nền tảng, khởi động và thúc đẩy nhiều quá trình khác."
+            },
+            {
+                question: "Hãy chọn ra câu SAI về tính chất đau của cơn co tử cung trong chuyển dạ:",
+                options: ["Cảm giác đau nhiều hay ít khác nhau ở từng sản phụ", "Cơ chế gây ra đau của cơn co chuyển dạ còn chưa hoàn toàn rõ", "Cơn co ở pha tích cực gây đau nhiều hơn cơn co ở pha tiềm tàng", "Sau khi sổ thai xong tác dụng gây đau của cơn co không còn nữa"],
+                correctAnswer: "Sau khi sổ thai xong tác dụng gây đau của cơn co không còn nữa",
+                explanation: "Sau khi sổ thai, tử cung vẫn tiếp tục co bóp (gọi là cơn co sổ rau và co hồi tử cung) để bong rau và cầm máu. Những cơn co này vẫn gây đau, thường được gọi là 'đau dạ con'."
+            },
+            {
+                question: "Câu nào dưới đây là SAI về hiện tượng xoá mở cổ tử cung và thành lập đoạn dưới tử cung:",
+                options: ["Thời điểm thành lập đoạn dưới tử cung không khác nhau giữa người con so và người con rạ", "Hiện tượng xoá mở cổ tử cung khác nhau giữa con so và con rạ", "Ở người con so xoá xong cổ tử cung mới mở", "Ở người con rạ cổ tử cung vừa xoá vừa mở"],
+                correctAnswer: "Thời điểm thành lập đoạn dưới tử cung không khác nhau giữa người con so và người con rạ",
+                explanation: "Thời điểm thành lập đoạn dưới có khác nhau: ở con so hình thành từ 3 tháng cuối, ở con rạ chủ yếu hình thành khi bắt đầu chuyển dạ."
+            },
+            {
+                question: "Hiện tượng nào dưới đây không do tác dụng của cơn co tử cung trong chuyển dạ gây ra đối với phần phụ của thai:",
+                options: ["Làm thành lập đầu ối", "Làm ối vỡ non", "Làm bong rau", "Làm sổ rau và màng rau"],
+                correctAnswer: "Làm ối vỡ non",
+                explanation: "Ối vỡ non là hiện tượng ối vỡ trước khi có chuyển dạ, đây là một tình trạng bệnh lý, không phải là tác dụng sinh lý của cơn co chuyển dạ. Cơn co tử cung gây vỡ ối đúng lúc khi cổ tử cung đã mở."
+            },
+            {
+                question: "Trong chuyển dạ, hậu quả của rối loạn giảm cơn co tử cung là:",
+                options: ["Cổ tử cung xóa mở chậm", "Ối vỡ non", "Băng huyết", "Thai suy", "Mẹ sức rặn yếu"],
+                correctAnswer: "Cổ tử cung xóa mở chậm",
+                explanation: "Cơn co tử cung yếu và thưa (giảm co) sẽ không đủ lực để tác động lên cổ tử cung, dẫn đến cuộc chuyển dạ kéo dài, cổ tử cung xóa mở chậm."
+            },
+            {
+                question: "Câu nào dưới đây không có trong các dấu hiệu để chẩn đoán chuyển dạ:",
+                options: ["Đau bụng từng cơn tăng dần", "Ra nhày hồng âm đạo", "Khám thấy ngôi thuận", "Khám thấy cổ tử cung ngắn dần", "Đầu ối đã thành lập"],
+                correctAnswer: "Khám thấy ngôi thuận",
+                explanation: "Ngôi thuận (ngôi chỏm) là điều kiện thuận lợi cho cuộc đẻ thường, nhưng nó không phải là dấu hiệu để chẩn đoán đã vào chuyển dạ. Chuyển dạ vẫn có thể xảy ra với các ngôi bất thường."
+            },
+            {
+                question: "Khi cổ tử cung mở được 3cm với thời gian nào sau đây thì được đánh giá là giai đoạn Ia kéo dài và cần phải được xử trí:",
+                options: ["6 giờ", "7 giờ", "8 giờ", "10 giờ", "12 giờ"],
+                correctAnswer: "8 giờ",
+                explanation: "Giai đoạn tiềm tàng (GĐ Ia) kéo dài khi nó vượt quá 8 giờ ở người con rạ và 12 giờ ở người con so. Khi đó cần phải can thiệp để thúc đẩy cuộc chuyển dạ."
+            },
+            {
+                question: "Chọn câu đúng nhất để ghép với câu sau khi định nghĩa chuyển dạ: chuyển dạ đẻ là một quá trình:",
+                options: ["Đau bụng từng cơn, tăng dần", "Cơn co tử cung, mau dần, mạnh dần", "Có sự xoá mở cổ tử cung", "Có sự hình thành đoạn dưới và đầu ối", " Xóa mở cổ tử cung , thai  và phần phụ của thai được đưa ra khỏi buồng tử cung, qua đường âm đạo"],
+                correctAnswer: " Xóa mở cổ tử cung , thai  và phần phụ của thai được đưa ra khỏi buồng tử cung, qua đường âm đạo",
+                explanation: "Đây là định nghĩa đầy đủ và chính xác nhất về quá trình chuyển dạ, bao gồm cả hiện tượng (xóa mở CTC) và kết quả cuối cùng (thai và phần phụ được đưa ra ngoài)."
+            },
+            {
+                question: "Những câu sau về tính chất cơn co tử cung trong chuyển dạ đều đúng,  NGOẠI TRỪ.  Trong chuyển dạ cơn co tử cung tăng dần về:",
+                options: ["Cường độ", "Thờigian", "Trương lực cơ bản.", "Hiệu lực."],
+                correctAnswer: "Trương lực cơ bản.",
+                explanation: "Trương lực cơ bản (áp lực tử cung lúc nghỉ) cần được duy trì ổn định ở mức thấp (8-12 mmHg). Nếu trương lực cơ bản tăng, đó là dấu hiệu bệnh lý (cơn co cường tính)."
+            },
+            {
+                question: "Mornitoring sản khoa( CTG) cho phép theo dõi:",
+                options: ["Cơn co tử cung và tình trạng người mẹ trong chuyển dạ.", "Tim thai và tình trạng người mẹ trong chuyển dạ.", "Cơn co tử cung, tim thai và ảnh hưởng của cơn co tử cung đến tim thai.", "Cơn co tử cung và tim thai."],
+                correctAnswer: "Cơn co tử cung, tim thai và ảnh hưởng của cơn co tử cung đến tim thai.",
+                explanation: "CTG (Cardiotocography) ghi lại đồng thời nhịp tim thai (Cardio) và hoạt động co của tử cung (Toco), cho phép đánh giá mối tương quan giữa chúng để phát hiện sớm các dấu hiệu suy thai."
+            },
+            {
+                question: "Đầu ối thành lập khi:",
+                options: ["Có cơn co tử cung.", "Ngôi thai tỳ vào cổ tử cung", "Cơn co tử cung làm bong màng ối ở cực dưới.", "Đoạn dưới thành lập."],
+                correctAnswer: "Cơn co tử cung làm bong màng ối ở cực dưới.",
+                explanation: "Khi có cơn co, đoạn dưới tử cung căng ra, làm màng ối bong khỏi thành tử cung ở vùng này. Nước ối bị dồn xuống giữa ngôi thai và lỗ trong cổ tử cung, tạo thành đầu ối."
+            },
+            {
+                question: "Trong chuyển dạ khi khám thấy cơn co tử cung tần số 4, cổ tử cung mở 9 - 10 cm, sản phụ đau bụng nhiều, có cảm giác mót rặn. Sản phụ đang chuyển dạ giai đoạn:",
+                options: ["Giai đoạn Ia", "Giai đoạn Ib", "Giai đoạn II.", "Giai đoạn III."],
+                correctAnswer: "Giai đoạn II.",
+                explanation: "Các dấu hiệu: cổ tử cung mở hết (9-10 cm), cơn co tần số cao, và cảm giác mót rặn là những đặc điểm điển hình của giai đoạn II (giai đoạn sổ thai)."
+            },
+            {
+                question: "Các câu sau về đặc tính cơn co tử cung trong chuyển dạ đều đúng, NGOẠI TRỪ:",
+                options: ["Gây đau.", "Cường độ đều khắp mọi nơi trên tử cung.", "Giúp đoạn dưới tử cung được thành lập.", "Giúp cổ tử cung xoá mở"],
+                correctAnswer: "Cường độ đều khắp mọi nơi trên tử cung.",
+                explanation: "Cơn co tử cung có tính chất 'ưu thế đáy', nghĩa là cường độ mạnh nhất ở đáy tử cung và lan truyền xuống dưới với cường độ giảm dần. Điều này tạo ra một vectơ lực hiệu quả để đẩy thai xuống."
+            },
+            {
+                question: "Đơn vị Monte Video là:",
+                options: ["Số cơn co tử cung trong 10 phút", "Số cơn co tử cung trong 1 phút nhân với cường độ cơn co.", "Cường độ cơn co nhân với thời gian để có 10 cơn co", "Số cơn co có cường độ trên 50mmHg trong 10 phút", "Số cơn co tử cung trong 10 phút nhân với cường độ cơn co"],
+                correctAnswer: "Số cơn co tử cung trong 10 phút nhân với cường độ cơn co",
+                explanation: "Đơn vị Montevideo (UM) dùng để đo hoạt độ co của tử cung, được tính bằng công thức: Tần số cơn co (số cơn trong 10 phút) x Biên độ cơn co (mmHg)."
+            },
+            {
+                question: "Khi theo dõi chuyển dạ, cần phải đo ít nhất 3 cơn co liên tiếp là để:",
+                options: ["Đánh giá mức độ tiến triển dần theo thời gian của cơn co chuyển dạ.", "Đánh giá được mức độ đều đặn và nhịp nhàng của cơn co chuyển dạ", "Đánh giá mức độ co trung bình vì mỗi cơn có thể khác nhau về thời gian co và thời gian nghỉ", "a và b đúng", "a và c đúng"],
+                correctAnswer: "Đánh giá được mức độ đều đặn và nhịp nhàng của cơn co chuyển dạ",
+                explanation: "Việc theo dõi 3 cơn co liên tiếp giúp xác định tính chất chu kỳ, đều đặn của cơn co, một đặc điểm quan trọng của chuyển dạ thực sự, phân biệt với các cơn co sinh lý (Braxton-Hicks) không đều."
+            },
+            {
+                question: "Tất cả các câu sau đây về nguyên nhân gây đau của cơn co tử cung chuyển dạ đều đúng, NGOẠI TRỪ:",
+                options: ["Khi có cơn co, tử cung bị thiếu dưỡng khí nên gây đau", "Khi có cơn co, tử cung chèn ép các hạch thần kinh tại lớp cơ gây đau", "Khi có cơn  co, áp lực trong buồng tử cung tăng gây đau", "Khi có cơn co, cổ tử cung mở lớn gây đau", "Khi có cơn co, lớp phúc mạc bên ngoài căng gây đau"],
+                correctAnswer: "Khi có cơn  co, áp lực trong buồng tử cung tăng gây đau",
+                explanation: "Sản phụ bắt đầu cảm thấy đau khi áp lực buồng tử cung đạt khoảng 20-25 mmHg, chứ không phải áp lực tăng là đã gây đau. Cơn đau chủ yếu do thiếu oxy cơ tử cung, chèn ép thần kinh và căng các dây chằng."
+            },
+            {
+                question: "Sự sản xuất prostaglandin trong thai kỳ đạt tỷ lệ cao nhất vào thời điểm:",
+                options: ["Trong 3 tháng đầu", "Trong 3 tháng giữa", "Trong 3tháng cuối", "Bắt đầu chuyển dạ", "Trong thời kỳ hậu sản"],
+                correctAnswer: "Bắt đầu chuyển dạ",
+                explanation: "Nồng độ Prostaglandin tăng dần trong thai kỳ và đạt mức cao nhất ngay trước và trong khi chuyển dạ, đóng vai trò then chốt trong việc khởi phát quá trình này."
+            },
+            {
+                question: "Lúc cực điểm của cơn co tử cung, tuần hoàn rau - thai gián đoạn trong khoảng thời gian:",
+                options: ["15 -60 giây", "10 giây", "2 phút", "3 phút", "4 phút"],
+                correctAnswer: "15 -60 giây",
+                explanation: "Tại đỉnh cơn co, áp lực trong buồng tử cung vượt quá áp lực động mạch, khiến các hồ huyết tạm thời bị ép lại, làm gián đoạn trao đổi oxy giữa mẹ và thai trong khoảng 15-60 giây. Thai nhi khỏe mạnh có đủ dự trữ để chịu đựng sự gián đoạn sinh lý này."
+            },
+            {
+                question: "Chuyển dạ bình thường phụ thuộc vào những yếu tố nào sau đây, chọn câu trả lời đúng:",
+                options: ["Phụ thuộc vào mẹ", "Phụ thuộc vào thai nhi", "Phụ thuộc vào rau thai", "Phụ thuộc vào dây rốn", "Phụ thuộc vào mẹ, cơn co tử cung, thai, rau"],
+                correctAnswer: "Phụ thuộc vào mẹ, cơn co tử cung, thai, rau",
+                explanation: "Một cuộc chuyển dạ thành công phụ thuộc vào sự hài hòa của 3 yếu tố chính (3P): Power (cơn co tử cung), Passenger (thai nhi và phần phụ), và Passage (đường đi của mẹ, tức khung chậu và phần mềm)."
+            },
+            {
+                question: "Khi có tình trạng giảm oxy trong máu thai nhi, người ta nhận thấy thai có các tình trạng sau, chon câu SAI:",
+                options: ["Tăng huyết áp động mạch", "Hạ huyết áp động mạch", "Giảm tần số tim", "Phân bố lại lưu lượng máu riêng cho từng vùng", "Tăng nhu động ruột."],
+                correctAnswer: "Hạ huyết áp động mạch",
+                explanation: "Phản ứng ban đầu của thai nhi khi thiếu oxy là tăng huyết áp để cố gắng duy trì tưới máu cho các cơ quan quan trọng. Hạ huyết áp là dấu hiệu của tình trạng suy thai nặng và mất bù."
+            },
+            {
+                question: "Sự đóng lỗ Botal của tim trẻ sơ sinh nhờ vào các điểm sau, NGOẠI TRỪ:",
+                options: ["Sự thông khí phổi", "Tăng dung lượng máu tới phổi", "Tăng lưu lượng máu tĩnh mạch về nhĩ trái", "Giảm lưu lượng máu tĩnh mạch về nhĩ trái", "Áp lực nhĩ trái lớn hơn nhĩ phải."],
+                correctAnswer: "Giảm lưu lượng máu tĩnh mạch về nhĩ trái",
+                explanation: "Khi trẻ bắt đầu thở, phổi nở ra, máu lên phổi nhiều, dẫn đến tăng lượng máu từ tĩnh mạch phổi đổ về nhĩ trái. Điều này làm áp lực nhĩ trái tăng cao hơn nhĩ phải, đẩy vách liên nhĩ đóng lỗ Botal lại."
+            },
+            {
+                question: "Sự đóng ống động mạch của trẻ sơ sinh nhờ vào các điểm sau, NGOẠI TRỪ:",
+                options: ["Cắt đứt tuần hoàn rau - thai", "Tăng sức cản ngoại vi", "Đảo ngược shunt ống động mạch", "Máu giảm lượng oxy", "Máu chứa nhiều oxy"],
+                correctAnswer: "Máu giảm lượng oxy",
+                explanation: "Ống động mạch nhạy cảm với nồng độ oxy. Khi trẻ thở, nồng độ oxy trong máu tăng cao, đây là tín hiệu chính gây co thắt và đóng ống động mạch. Nồng độ Prostaglandin giảm sau sinh cũng góp phần vào quá trình này."
+            },
+            {
+                question: "Trong chuyển dạ, khi xuất hiện cơn co tử cung, lưu lượng máu trong động mạch tử cung giảm khoảng:",
+                options: ["30%", "40%", "50%", "60%", "70%"],
+                correctAnswer: "30%",
+                explanation: "Mỗi cơn co tử cung làm co thắt các mạch máu đi xuyên qua cơ tử cung, làm giảm tạm thời lưu lượng máu đến bánh rau khoảng 30-50%."
+            },
+            {
+                question: "Trong khi sổ thai: nhịp độ và cường độ cơn co tử cung tăng, tuần hoàn động mạch  tử cung và hồ huyết bị gián đoạn dẫn đến:",
+                options: ["Hạ thấp  PO2 và tăng PCO2", "Hạ thấp PCO2  và tăng PO2", "Hạ thấp PO2  và PCO2", "Tăng PO2  và tăng PCO2", "PO 2và PCO 2giữ mức ổn định"],
+                correctAnswer: "Hạ thấp  PO2 và tăng PCO2",
+                explanation: "Sự gián đoạn tuần hoàn tạm thời trong cơn co làm giảm trao đổi khí, dẫn đến tình trạng giảm oxy (hạ PO2) và tăng CO2 (tăng PCO2) trong máu thai nhi, gây ra tình trạng toan hô hấp sinh lý."
+            },
+            {
+                question: "Ở người con so, trong pha hoạt động của chuyển dạ, cổ tử cung mở trung bình:",
+                options: ["1cm/1h", "2cm/1h", "3cm/1h", "4cm/1h", "5cm/1h"],
+                correctAnswer: "1cm/1h",
+                explanation: "Theo biểu đồ chuyển dạ Friedman, tốc độ mở trung bình của cổ tử cung trong pha hoạt động (từ 4cm đến 10cm) ở người con so là khoảng 1.2 cm/giờ."
+            },
+            {
+                question: "Trong các câu sau, hãy chỉ câu SAI:",
+                options: ["Trong chuyển dạ trương lực cơ bản thay đổi từ  12-13mmHg", "Tư thế nằm nghiêng trái làm  giảm trương lực cơ bản", "Cường độ tổng thể cơn go tử cung trong chuyển dạ là 35-50mmHg", "Trong chuyển dạ tư thế nằm nghiêng trái tăng cường độ của cơn go tử cung 10mmHg", "1mmHg = 0,133KPa"],
+                correctAnswer: "Tư thế nằm nghiêng trái làm  giảm trương lực cơ bản",
+                explanation: "Tư thế nằm nghiêng trái giúp cải thiện tuần hoàn, làm cho cơn co tử cung hiệu quả hơn (tăng cường độ) chứ không làm giảm trương lực cơ bản."
+            },
+            {
+                question: "Trong các câu sau, hãy chỉ ra câu nào là ĐÚNG:",
+                options: ["Lúc cực điểm của cơn co tử cung tuần hoàn rau thai gián đoạn 15 - 60giây", "Lưu lượng động mạch tử cung hạ thấp 30% trong cơn co tử cung", "Người ta quan sát thấy có hiện tượng giảm Oxy với cơn co tử cung bình thường về cường độ và tần số khi có suy thai", "Khi sổ thai áp lực buồng ối tăng, nhưng tuần hoàn động mạch tử cung được duy trì", "Lưu lượng động mạch tử cung giảm 30% trong cơn co tử cung và có hiện tượng giảm ôxy máu thai nhi với cơn co tử cung bình thường."],
+                correctAnswer: "Lưu lượng động mạch tử cung giảm 30% trong cơn co tử cung và có hiện tượng giảm ôxy máu thai nhi với cơn co tử cung bình thường.",
+                explanation: "Câu này tổng hợp đúng nhất các hiện tượng sinh lý: cơn co làm giảm lưu lượng máu, và việc giảm oxy máu tạm thời trong cơn co là một hiện tượng sinh lý bình thường mà thai nhi có thể chịu đựng được."
+            },
+            {
+                question: "Điểm nào sau đây không quan sát thấy ở thai có tình trạng giảm Oxy:",
+                options: ["Hạ huyết áp động mạch", "Chậm nhịp tim thai", "Giãn mạch  não và mạch vành", "Hủy  glycogen với nhiễm toan chuyển hoá", " Câu B, C và D đúng"],
+                correctAnswer: "Hạ huyết áp động mạch",
+                explanation: "Đây là phản ứng bù trừ của thai khi thiếu oxy: nhịp tim chậm lại để tiết kiệm năng lượng, giãn mạch não và vành để ưu tiên tưới máu, và chuyển hóa yếm khí (hủy glycogen) gây nhiễm toan. Hạ huyết áp là dấu hiệu mất bù, giai đoạn cuối."
+            },
+            {
+                question: "Bình thường nhịp tim thai thay đổi như thế nào do ảnh hưởng cua cơn co tử cung:",
+                options: ["Bắt đầu cơn co tim thai nhanh lên sau đó trở lại bình thường cho tới khi cơn co kết thúc", "Bắt đầu cơn co tim thai chậm lại rồi nhanh lên và trở lại bình thường khi hết cơn co", "Bắt đầu cơn co tim thai nhanh lên rồi chậm lại và trở về bình thường khi hết cơn co", "Bắt đầu cơn co tim thai bình thường rồi nhanh lên khi cơn co đạt cường độ cao nhất và trở lại bình thường khi hết cơn co"],
+                correctAnswer: "Bắt đầu cơn co tim thai nhanh lên rồi chậm lại và trở về bình thường khi hết cơn co",
+                explanation: "Đây là mô tả của một nhịp giảm sớm (early deceleration), một đáp ứng sinh lý bình thường do đầu thai nhi bị chèn ép trong cơn co, gây phản xạ phó giao cảm làm chậm nhịp tim tạm thời."
+            },
+            {
+                question: "Trong chuyển dạ có thể gặp những loại đầu ối nào, NGOẠI TRỪ:",
+                options: ["Ối chưa thành lập", "Ối phồng", "Ối dẹt", "Ối hình quả lê"],
+                correctAnswer: "Ối chưa thành lập",
+                explanation: "Khi đã vào chuyển dạ, cơn co tử cung sẽ luôn tạo ra áp lực dồn nước ối xuống để thành lập đầu ối. 'Ối chưa thành lập' là tình trạng trước khi vào chuyển dạ."
+            },
+            {
+                question: "Trong chuyển dạ bình thường, thai nhi có thay đổi như sau, chọn câu SAI:",
+                options: ["Hiện tượng chồng khớp", "Thành lập bướu thanh huyết", "Được đẩy từ buồng tử cung ra ngoài", "Bài tiết phân su", "Nhịp tim thai thay đổi sinh lý theo cơn co"],
+                correctAnswer: "Bài tiết phân su",
+                explanation: "Thai nhi đi tiêu phân su trong bụng mẹ thường là một dấu hiệu của suy thai do thiếu oxy, không phải là một hiện tượng sinh lý bình thường trong chuyển dạ."
+            },
+            {
+                question: "Cơn co tử cung trong chuyển dạ gây cảm giác đau cho sản phụ khi áp lực đạt tới:",
+                options: ["10 – 20 mmHg.", "20 – 25 mmHg.", "25 – 30 mmHg.", "30 – 35 mmHg."],
+                correctAnswer: "20 – 25 mmHg.",
+                explanation: "Ngưỡng cảm nhận đau của sản phụ đối với cơn co tử cung thường là khi áp lực trong buồng tử cung vượt qua khoảng 20-25 mmHg."
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizContainer = document.getElementById('quiz-container');
+            const resultContainer = document.getElementById('result-container');
+            const scoreElement = document.getElementById('score');
+            const submitBtn = document.getElementById('submit-btn');
+            const retryBtn = document.getElementById('retry-btn');
+            
+            let questions = quizData; 
+
+            function renderQuiz() {
+                quizContainer.innerHTML = '';
+                questions.forEach((q, index) => {
+                    const questionElement = document.createElement('div');
+                    questionElement.className = 'question-card mb-6 pb-6 border-b border-gray-200';
+                    questionElement.dataset.questionIndex = index;
+
+                    const questionText = document.createElement('p');
+                    questionText.className = 'text-lg font-semibold mb-4';
+                    questionText.textContent = `${index + 1}. ${q.question}`;
+
+                    const optionsContainer = document.createElement('div');
+                    optionsContainer.className = 'options-container space-y-3';
+                    
+                    q.options.forEach((option, optionIndex) => {
+                        const optionId = `q${index}-o${optionIndex}`;
+                        
+                        const radioInput = document.createElement('input');
+                        radioInput.type = 'radio';
+                        radioInput.name = `question-${index}`;
+                        radioInput.id = optionId;
+                        radioInput.value = option;
+                        radioInput.className = 'hidden';
+
+                        const optionLabel = document.createElement('label');
+                        optionLabel.htmlFor = optionId;
+                        optionLabel.textContent = option;
+                        optionLabel.className = 'option-label block w-full p-4 border-2 border-gray-300 rounded-lg cursor-pointer transition-colors duration-200 hover:bg-blue-50 hover:border-blue-400';
+                        
+                        optionsContainer.appendChild(radioInput);
+                        optionsContainer.appendChild(optionLabel);
+                    });
+                    
+                    const explanationElement = document.createElement('div');
+                    explanationElement.className = 'explanation mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800 hidden';
+                    explanationElement.id = `exp-${index}`;
+
+                    questionElement.appendChild(questionText);
+                    questionElement.appendChild(optionsContainer);
+                    questionElement.appendChild(explanationElement);
+                    quizContainer.appendChild(questionElement);
+                });
+            }
+
+            function handleSubmit() {
+                let score = 0;
+                const questionCards = document.querySelectorAll('.question-card');
+
+                questionCards.forEach((card, index) => {
+                    const question = questions[index];
+                    const selectedRadio = card.querySelector('input[type="radio"]:checked');
+                    const labels = card.querySelectorAll('.option-label');
+                    const explanationElement = card.querySelector(`#exp-${index}`);
+                    
+                    labels.forEach(label => {
+                        const associatedInput = document.getElementById(label.htmlFor);
+                        if (associatedInput.value === question.correctAnswer) {
+                            label.classList.add('correct-answer');
+                        }
+                    });
+
+                    if (selectedRadio) {
+                        if (selectedRadio.value === question.correctAnswer) {
+                            score++;
+                        } else {
+                            const selectedLabel = card.querySelector(`label[for="${selectedRadio.id}"]`);
+                            selectedLabel.classList.add('incorrect-answer');
+                        }
+                    }
+                    
+                    // Show explanation
+                    if (question.explanation) {
+                        explanationElement.textContent = `💡 Giải thích: ${question.explanation}`;
+                        explanationElement.classList.remove('hidden');
+                    }
+                });
+                
+                document.querySelectorAll('input[type="radio"]').forEach(radio => radio.disabled = true);
+
+                scoreElement.textContent = `Bạn đã trả lời đúng ${score} trên ${questions.length} câu.`;
+                resultContainer.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+                retryBtn.classList.remove('hidden');
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function handleRetry() {
+                resultContainer.classList.add('hidden');
+                retryBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+
+                document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                    radio.checked = false;
+                    radio.disabled = false;
+                });
+
+                document.querySelectorAll('.option-label').forEach(label => {
+                    label.classList.remove('correct-answer', 'incorrect-answer');
+                });
+                
+                document.querySelectorAll('.explanation').forEach(exp => {
+                    exp.classList.add('hidden');
+                });
+
+                 window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            renderQuiz();
+            submitBtn.addEventListener('click', handleSubmit);
+            retryBtn.addEventListener('click', handleRetry);
+        });
+    </script>
+</body>
+</html>
+
